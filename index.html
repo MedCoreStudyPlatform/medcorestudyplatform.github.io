@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedCore | MDCAT 30-Day Crash Course Session  · Day 23 </title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --med-navy: #0a2c48;
+            --med-teal: #1ecbe1;
+            --med-bg: #f5fafd;
+            --med-white: #ffffff;
+            --med-text: #15304c;
+            --correct-green: #2ecc71;
+            --wrong-red: #e74c3c;
+            --strength: #27ae60;
+            --weakness: #e74c3c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--med-bg);
+            color: var(--med-text);
+            line-height: 1.6;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 20px; }
+
+        header {
+            background: var(--med-white);
+            padding: 15px 0;
+            box-shadow: 0 4px 12px rgba(10, 44, 72, 0.08);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid var(--med-teal);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .brand-logo {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            text-decoration: none;
+        }
+        .brand-med { color: var(--med-navy); }
+        .brand-core { color: var(--med-teal); }
+
+        #timer-display {
+            font-weight: 700;
+            color: var(--med-navy);
+            background: #eefcfe;
+            padding: 8px 15px;
+            border-radius: 50px;
+            border: 1px solid var(--med-teal);
+        }
+
+        .screen { display: none; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); margin-top: 20px; }
+        .active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .entry-title { font-family: 'Montserrat', sans-serif; margin-bottom: 20px; color: var(--med-navy); text-align: center; }
+        
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 12px;
+            font-size: 1rem;
+            margin-bottom: 20px;
+            outline: none;
+        }
+        input[type="text"]:focus { border-color: var(--med-teal); }
+
+        .btn {
+            background: var(--med-navy);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            font-size: 1.1rem;
+            margin-top: 10px;
+        }
+        .btn:hover { background: var(--med-teal); }
+
+        .mcq-card { margin-bottom: 40px; padding-bottom: 20px; border-bottom: 1px solid #f0f4f8; }
+        .question-text { font-weight: 600; margin-bottom: 15px; font-size: 1.05rem; }
+        
+        .option {
+            background: #f8fbff;
+            border: 2px solid #eef4f9;
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .option:hover { border-color: var(--med-teal); background: #f0faff; }
+        .option.selected { border-color: var(--med-teal); background: #eefcfe; font-weight: 600; }
+
+        .review-card { padding: 20px; border-radius: 12px; margin-bottom: 20px; border-left: 6px solid #ddd; }
+        .review-correct { border-left-color: var(--correct-green); background: #f1fdf6; }
+        .review-wrong { border-left-color: var(--wrong-red); background: #fff5f5; }
+        .explanation { margin-top: 10px; padding: 10px; background: #fff9e6; border-radius: 8px; font-size: 0.9rem; }
+
+        #scoreCanvas { display: none; }
+
+        .attempted-message {
+            text-align: center;
+            padding: 40px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            margin-top: 20px;
+        }
+        .attempted-message i {
+            font-size: 4rem;
+            color: var(--med-teal);
+            margin-bottom: 20px;
+        }
+        .attempted-message h2 {
+            color: var(--med-navy);
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        /* Secret reset button - completely invisible */
+        #secret-reset {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            opacity: 0.01;
+            cursor: default;
+            z-index: 9999;
+        }
+
+        /* Summary Styles */
+        .summary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .summary-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--med-navy);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eef4f9;
+        }
+
+        /* Subject grid styles */
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .subject-item {
+            background: #f8fbff;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .subject-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .subject-name {
+            color: var(--med-navy);
+            font-size: 1rem;
+        }
+
+        .subject-percentage {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .subject-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .subject-bar {
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .subject-bar-fill {
+            height: 100%;
+            background: var(--med-teal);
+            border-radius: 3px;
+        }
+
+        .topic-row {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+            background: #f8fbff;
+        }
+
+        .topic-info {
+            flex: 2;
+            font-weight: 500;
+        }
+
+        .subject-tag {
+            flex: 1;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .score-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .percentage {
+            font-weight: 600;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        .strength-text { color: var(--strength); }
+        .weakness-text { color: var(--weakness); }
+
+        .empty-message {
+            padding: 20px;
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            background: #f8fbff;
+            border-radius: 8px;
+        }
+
+        .result-circle {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            border: 8px solid var(--med-teal);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            position: relative;
+        }
+
+        .result-circle .percentage {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--med-navy);
+            line-height: 1;
+            margin-bottom: 5px;
+            text-align: center;
+            min-width: auto;
+        }
+
+        .result-circle .label {
+            font-size: 1rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .toggle-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f0f4f8;
+            color: var(--med-navy);
+            transition: 0.2s;
+        }
+
+        .toggle-btn.active {
+            background: var(--med-teal);
+            color: white;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="header-content">
+        <div class="brand-logo">
+            <span class="brand-med">Med</span><span class="brand-core">Core</span>
+        </div>
+        <div id="timer-display">60:00</div>
+    </div>
+</header>
+
+<!-- Secret reset button - Double-click 3 times quickly to reset -->
+<div id="secret-reset" ondblclick="secretReset()"></div>
+
+<div class="container">
+    <div class="screen active" id="entry-screen">
+        <h2 class="entry-title">MDCAT 30-Day Crash Course Session · Day 23</h2>
+        
+        
+        <div style="max-width: 400px; margin: 0 auto;">
+            <label>Name:</label>
+            <input type="text" id="student-name-input" placeholder="Enter Your Full Name">
+            <button class="btn" onclick="startQuiz()">Start</button>
+        </div>
+    </div>
+
+    <div class="screen" id="quiz-screen">
+        <div id="questions-container"></div>
+        <button class="btn" onclick="submitQuiz()">Submit</button>
+    </div>
+
+    <div class="screen" id="score-screen">
+        <h2 class="entry-title">Your Performance Analysis</h2>
+        
+        <!-- Result circle container -->
+        <div id="result-summary" style="text-align: center; margin-bottom: 20px;"></div>
+        
+        <div class="view-toggle">
+            <button class="toggle-btn active" onclick="showView('summary')" id="summary-btn">📊 Summary</button>
+            <button class="toggle-btn" onclick="showView('review')" id="review-btn">📝 Review</button>
+        </div>
+
+        <div id="summary-view" class="view-section active">
+            <div id="performance-summary"></div>
+        </div>
+
+        <div id="review-view" class="view-section">
+            <div id="review-container"></div>
+        </div>
+        
+        <button class="btn" style="margin-top: 20px;" onclick="generateScoreImage()"><i class="fas fa-image"></i> Download Result Card</button>
+    </div>
+
+    <div class="screen" id="attempted-screen">
+        <div class="attempted-message">
+            <i class="fas fa-check-circle"></i>
+            <h2>You Have Already Attempted</h2>
+            
+        </div>
+    </div>
+</div>
+
+<!-- Canvas for result card -->
+<canvas id="scoreCanvas" width="800" height="1000"></canvas>
+
+<script>
+    // Complete MCQ Data for Day 23
+    const mcqData = [
+        // BIOLOGY 1-22
+        { q: "The functional unit of kidney is:", o: ["A) Neuron", "B) Nephron", "C) Alveolus", "D) Hepatocyte"], a: 1, subject: "Biology", topic: "Homeostasis" },
+        { q: "Which hormone increases water reabsorption in the collecting duct?", o: ["A) Aldosterone", "B) ADH (Vasopressin)", "C) Renin", "D) Angiotensin"], a: 1, subject: "Biology", topic: "Homeostasis" },
+        { q: "The structural unit of compact bone is called:", o: ["A) Osteon", "B) Canaliculi", "C) Lacuna", "D) Trabecula"], a: 0, subject: "Biology", topic: "Support & Movement" },
+        { q: "Cells that break down bone tissue are called:", o: ["A) Osteoblasts", "B) Osteocytes", "C) Osteoclasts", "D) Chondrocytes"], a: 2, subject: "Biology", topic: "Support & Movement" },
+        { q: "The thick filament in a sarcomere is composed of:", o: ["A) Actin", "B) Myosin", "C) Troponin", "D) Tropomyosin"], a: 1, subject: "Biology", topic: "Support & Movement" },
+        { q: "The neurotransmitter released at the neuromuscular junction is:", o: ["A) Dopamine", "B) Serotonin", "C) Acetylcholine", "D) GABA"], a: 2, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The basic structural and functional unit of the nervous system is:", o: ["A) Neuron", "B) Axon", "C) Dendrite", "D) Synapse"], a: 0, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The resting membrane potential of a neuron is approximately:", o: ["A) -70 mV", "B) +70 mV", "C) 0 mV", "D) -50 mV"], a: 0, subject: "Biology", topic: "Coordination & Control" },
+        { q: "During depolarization, which ions move into the neuron?", o: ["A) K⁺", "B) Na⁺", "C) Cl⁻", "D) Ca²⁺"], a: 1, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The junction between two neurons is called:", o: ["A) Synapse", "B) Node", "C) Gap", "D) Cleft"], a: 0, subject: "Biology", topic: "Coordination & Control" },
+        { q: "Which gland is known as the 'master gland'?", o: ["A) Thyroid", "B) Adrenal", "C) Pituitary", "D) Pancreas"], a: 2, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The hormone that regulates blood calcium level is:", o: ["A) Thyroxine", "B) Calcitonin", "C) Insulin", "D) Glucagon"], a: 1, subject: "Biology", topic: "Coordination & Control" },
+        { q: "Insulin is secreted by which cells of the pancreas?", o: ["A) Alpha cells", "B) Beta cells", "C) Delta cells", "D) PP cells"], a: 1, subject: "Biology", topic: "Coordination & Control" },
+        { q: "The primary male reproductive organs that produce sperm and testosterone are:", o: ["A) Epididymis", "B) Testes", "C) Prostate gland", "D) Seminal vesicles"], a: 1, subject: "Biology", topic: "Reproduction" },
+        { q: "The process of release of ovum from the ovary is called:", o: ["A) Ovulation", "B) Menstruation", "C) Implantation", "D) Fertilization"], a: 0, subject: "Biology", topic: "Reproduction" },
+        { q: "After ovulation, the ruptured follicle transforms into:", o: ["A) Corpus luteum", "B) Corpus albicans", "C) Graafian follicle", "D) Primary follicle"], a: 0, subject: "Biology", topic: "Reproduction" },
+        { q: "The hormone responsible for maintaining pregnancy is:", o: ["A) Estrogen", "B) Progesterone", "C) FSH", "D) LH"], a: 1, subject: "Biology", topic: "Reproduction" },
+        { q: "The phenotypic ratio in F₂ generation of a monohybrid cross is:", o: ["A) 1:2:1", "B) 3:1", "C) 9:3:3:1", "D) 1:1"], a: 1, subject: "Biology", topic: "Genetics" },
+        { q: "In a dihybrid cross, the phenotypic ratio in F₂ generation is:", o: ["A) 1:2:1", "B) 3:1", "C) 9:3:3:1", "D) 1:1:1:1"], a: 2, subject: "Biology", topic: "Genetics" },
+        { q: "ABO blood groups in humans are controlled by:", o: ["A) One gene with two alleles", "B) One gene with three alleles", "C) Two genes", "D) Multiple genes"], a: 1, subject: "Biology", topic: "Genetics" },
+        { q: "PCR stands for:", o: ["A) Polymerase Chain Reaction", "B) Protein Chain Reaction", "C) Phage Chromosome Replication", "D) Plasmid Cloning Reaction"], a: 0, subject: "Biology", topic: "Biotechnology" },
+        { q: "The three steps of PCR in correct order are:", o: ["A) Denaturation, Annealing, Extension", "B) Annealing, Denaturation, Extension", "C) Extension, Denaturation, Annealing", "D) Denaturation, Extension, Annealing"], a: 0, subject: "Biology", topic: "Biotechnology" },
+
+        // CHEMISTRY 23-35
+        { q: "The most commonly used nitrogenous fertilizer is:", o: ["A) Urea", "B) Ammonium nitrate", "C) Ammonium sulfate", "D) Calcium ammonium nitrate"], a: 0, subject: "Chemistry", topic: "Fertilizers" },
+        { q: "Urea contains approximately what percentage of nitrogen?", o: ["A) 26%", "B) 33%", "C) 46%", "D) 82%"], a: 2, subject: "Chemistry", topic: "Fertilizers" },
+        { q: "Ammonium nitrate has the chemical formula:", o: ["A) NH₄NO₃", "B) (NH₄)₂SO₄", "C) NH₃", "D) CO(NH₂)₂"], a: 0, subject: "Chemistry", topic: "Fertilizers" },
+        { q: "Superphosphate fertilizer is a source of:", o: ["A) Nitrogen", "B) Phosphorus", "C) Potassium", "D) Calcium"], a: 1, subject: "Chemistry", topic: "Fertilizers" },
+        { q: "The main raw material for cement manufacturing is:", o: ["A) Limestone", "B) Clay", "C) Gypsum", "D) Silica"], a: 0, subject: "Chemistry", topic: "Cement" },
+        { q: "The chemical formula of limestone is:", o: ["A) CaCO₃", "B) CaO", "C) Ca(OH)₂", "D) CaSO₄"], a: 0, subject: "Chemistry", topic: "Cement" },
+        { q: "Gypsum is added to cement to:", o: ["A) Slow down the setting time", "B) Increase strength", "C) Improve color", "D) Reduce cost"], a: 0, subject: "Chemistry", topic: "Cement" },
+        { q: "The main component of cement responsible for strength is:", o: ["A) Tricalcium silicate", "B) Dicalcium silicate", "C) Tricalcium aluminate", "D) Gypsum"], a: 0, subject: "Chemistry", topic: "Cement" },
+        { q: "Acid rain is caused by:", o: ["A) SO₂ and NOₓ", "B) CO₂", "C) CO", "D) O₃"], a: 0, subject: "Chemistry", topic: "Environmental Chemistry" },
+        { q: "The pH of normal rain is approximately:", o: ["A) 5.6", "B) 7.0", "C) 4.5", "D) 8.5"], a: 0, subject: "Chemistry", topic: "Environmental Chemistry" },
+        { q: "The greenhouse effect is caused by:", o: ["A) CO₂", "B) Methane", "C) CFCs", "D) All of these"], a: 3, subject: "Chemistry", topic: "Environmental Chemistry" },
+        { q: "Ozone depletion is caused by:", o: ["A) CFCs (Chlorofluorocarbons)", "B) CO₂", "C) SO₂", "D) NOₓ"], a: 0, subject: "Chemistry", topic: "Environmental Chemistry" },
+        { q: "The Montreal Protocol is related to:", o: ["A) Ozone depletion", "B) Global warming", "C) Acid rain", "D) Water pollution"], a: 0, subject: "Chemistry", topic: "Environmental Chemistry" },
+
+        // PHYSICS 36-45
+        { q: "The nucleus of an atom consists of:", o: ["A) Protons and electrons", "B) Protons and neutrons", "C) Neutrons and electrons", "D) Only protons"], a: 1, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "The number of protons in the nucleus is called:", o: ["A) Mass number (A)", "B) Atomic number (Z)", "C) Neutron number (N)", "D) Isotope number"], a: 1, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "Isotopes are atoms with the same number of:", o: ["A) Protons but different neutrons", "B) Neutrons but different protons", "C) Protons and same neutrons", "D) Nucleons but different protons"], a: 0, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "The mass of a nucleus is always less than the sum of masses of its constituent nucleons. This difference is called:", o: ["A) Mass defect", "B) Binding energy", "C) Mass excess", "D) Mass deficit"], a: 0, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "The energy equivalent of mass defect is called:", o: ["A) Ionization energy", "B) Binding energy", "C) Excitation energy", "D) Activation energy"], a: 1, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "Nuclear fission is the process of:", o: ["A) Splitting of a heavy nucleus into lighter nuclei", "B) Combining of light nuclei into a heavy nucleus", "C) Spontaneous emission of radiation", "D) Decay of unstable nucleus"], a: 0, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "Nuclear fusion is the process of:", o: ["A) Splitting of a heavy nucleus", "B) Combining of light nuclei into a heavier nucleus", "C) Emission of alpha particles", "D) Emission of beta particles"], a: 1, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "The energy in the sun is produced by:", o: ["A) Nuclear fission", "B) Nuclear fusion", "C) Chemical reactions", "D) Gravitational collapse"], a: 1, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "Half-life of a radioactive element is the time in which:", o: ["A) Half of the atoms decay", "B) All atoms decay", "C) Half of the atoms remain", "D) Both A and C"], a: 3, subject: "Physics", topic: "Nuclear Physics" },
+        { q: "The rate of radioactive decay is proportional to:", o: ["A) Number of atoms present", "B) Square of number of atoms", "C) Temperature", "D) Pressure"], a: 0, subject: "Physics", topic: "Nuclear Physics" },
+
+        // ENGLISH 46-48
+        { q: "Choose the correct form of verb: She _______ to the hospital yesterday.", o: ["A) go", "B) went", "C) gone", "D) has gone"], a: 1, subject: "English", topic: "Grammar" },
+        { q: "Choose the correct preposition: He is allergic _______ penicillin.", o: ["A) with", "B) to", "C) for", "D) at"], a: 1, subject: "English", topic: "Grammar" },
+        { q: "Identify the correctly spelled word:", o: ["A) Accommodate", "B) Acommodate", "C) Accomodate", "D) Acomodate"], a: 0, subject: "English", topic: "Spelling" },
+
+        // LOGICAL REASONING 49-50
+        { q: "Statements: All doctors are educated. Some educated people are rich. Conclusions: I. Some doctors are rich. II. All rich people are educated. Which conclusion(s) follow(s)?", o: ["A) Only I follows", "B) Only II follows", "C) Both I and II follow", "D) Neither I nor II follows"], a: 3, subject: "Logic", topic: "Syllogisms" },
+        { q: "Find the next number in the series: 2, 6, 12, 20, ?", o: ["A) 28", "B) 30", "C) 32", "D) 36"], a: 1, subject: "Logic", topic: "Number Series" }
+    ];
+
+    let currentName = "";
+    let userAnswers = new Array(mcqData.length).fill(null);
+    let timeLeft = 3600;
+    let timerId = null;
+    let clickCount = 0;
+    let resetTimer;
+
+    window.onload = function() {
+        if (localStorage.getItem('mdcatDay23Attempted') === 'true') {
+            showAttemptedScreen();
+        }
+    };
+
+    function showAttemptedScreen() {
+        document.getElementById('entry-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('score-screen').classList.remove('active');
+        document.getElementById('attempted-screen').classList.add('active');
+        document.getElementById('timer-display').style.display = 'none';
+    }
+
+    // Secret reset function
+    function secretReset() {
+        clickCount++;
+        clearTimeout(resetTimer);
+        resetTimer = setTimeout(() => { clickCount = 0; }, 2000);
+        
+        if (clickCount >= 3) {
+            localStorage.removeItem('mdcatDay23Attempted');
+            clickCount = 0;
+            location.reload();
+        }
+    }
+
+    function startQuiz() {
+        if (localStorage.getItem('mdcatDay23Attempted') === 'true') {
+            showAttemptedScreen();
+            return;
+        }
+
+        const name = document.getElementById('student-name-input').value.trim();
+        if (!name) { alert("Please enter your name."); return; }
+        
+        localStorage.setItem('mdcatDay23Attempted', 'true');
+        currentName = name;
+        document.getElementById('entry-screen').classList.remove('active');
+        document.getElementById('quiz-screen').classList.add('active');
+        document.getElementById('timer-display').style.display = 'block';
+        renderQuestions();
+        startTimer();
+    }
+
+    function renderQuestions() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = mcqData.map((d, i) => `
+            <div class="mcq-card">
+                <p class="question-text">${i + 1}. ${d.q}</p>
+                <div class="options">
+                    ${d.o.map((opt, optIdx) => `
+                        <div class="option" onclick="selectOption(${i}, ${optIdx}, this)">${opt}</div>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function selectOption(qIdx, optIdx, el) {
+        userAnswers[qIdx] = optIdx;
+        Array.from(el.parentElement.children).forEach(s => s.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    function startTimer() {
+        timerId = setInterval(() => {
+            timeLeft--;
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            document.getElementById('timer-display').innerText = `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+            if (timeLeft <= 0) submitQuiz();
+        }, 1000);
+    }
+
+    function analyzePerformance() {
+        const topics = {};
+        const subjects = {
+            "Biology": { total: 0, correct: 0 },
+            "Chemistry": { total: 0, correct: 0 },
+            "Physics": { total: 0, correct: 0 },
+            "English": { total: 0, correct: 0 },
+            "Logic": { total: 0, correct: 0 }
+        };
+        
+        mcqData.forEach((q, i) => {
+            // Topic analysis
+            const key = `${q.subject}|${q.topic}`;
+            if (!topics[key]) {
+                topics[key] = {
+                    subject: q.subject,
+                    topic: q.topic,
+                    total: 0,
+                    correct: 0
+                };
+            }
+            topics[key].total++;
+            if (userAnswers[i] === q.a) topics[key].correct++;
+
+            // Subject analysis
+            if (subjects[q.subject]) {
+                subjects[q.subject].total++;
+                if (userAnswers[i] === q.a) subjects[q.subject].correct++;
+            }
+        });
+
+        const strengths = [];
+        const weaknesses = [];
+
+        Object.values(topics).forEach(t => {
+            const pct = (t.correct / t.total) * 100;
+            t.percentage = pct;
+            
+            if (pct >= 70) strengths.push(t);
+            else if (pct <= 50) weaknesses.push(t);
+        });
+
+        strengths.sort((a, b) => b.percentage - a.percentage);
+        weaknesses.sort((a, b) => a.percentage - b.percentage);
+
+        return { strengths, weaknesses, subjects };
+    }
+
+    function renderSummary() {
+        const { strengths, weaknesses, subjects } = analyzePerformance();
+        
+        let html = '';
+
+        // Subject Summary Section
+        html += `
+            <div class="summary-card">
+                <div class="summary-title">
+                    <i class="fas fa-book-open" style="color: var(--med-teal);"></i> Subject Summary
+                </div>
+                <div class="subject-grid">
+        `;
+
+        const subjectIcons = {
+            "Biology": "fa-dna",
+            "Chemistry": "fa-flask",
+            "Physics": "fa-atom",
+            "English": "fa-language",
+            "Logic": "fa-brain"
+        };
+
+        Object.entries(subjects).forEach(([name, data]) => {
+            if (data.total > 0) {
+                const percentage = (data.correct / data.total * 100).toFixed(1);
+                html += `
+                    <div class="subject-item">
+                        <div class="subject-header">
+                            <span class="subject-name"><i class="fas ${subjectIcons[name]}" style="margin-right: 6px;"></i>${name}</span>
+                            <span class="subject-percentage" style="color: ${percentage >= 70 ? 'var(--strength)' : (percentage <= 50 ? 'var(--weakness)' : 'var(--med-teal)')}">${percentage}%</span>
+                        </div>
+                        <div class="subject-stats">
+                            <span>${data.correct}/${data.total} correct</span>
+                            <span>${data.total - data.correct} incorrect</span>
+                        </div>
+                        <div class="subject-bar">
+                            <div class="subject-bar-fill" style="width: ${percentage}%"></div>
+                        </div>
+                    </div>
+                `;
+            }
+        });
+
+        html += `</div></div>`;
+
+        // Strengths section
+        html += `
+            <div class="summary-card">
+                <div class="summary-title">
+                    <i class="fas fa-star" style="color: var(--strength);"></i> Strengths
+                </div>
+        `;
+        
+        if (strengths.length > 0) {
+            strengths.forEach(s => {
+                html += `
+                    <div class="topic-row">
+                        <span class="topic-info">${s.topic}</span>
+                        <span class="subject-tag">${s.subject}</span>
+                        <div class="score-info">
+                            <span class="percentage strength-text">${s.percentage.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            html += `<div class="empty-message">You currently have no significant strength areas. Keep practicing!</div>`;
+        }
+        html += `</div>`;
+
+        // Weaknesses section
+        html += `
+            <div class="summary-card">
+                <div class="summary-title">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--weakness);"></i> Weaknesses
+                </div>
+        `;
+        
+        if (weaknesses.length > 0) {
+            weaknesses.forEach(w => {
+                html += `
+                    <div class="topic-row">
+                        <span class="topic-info">${w.topic}</span>
+                        <span class="subject-tag">${w.subject}</span>
+                        <div class="score-info">
+                            <span class="percentage weakness-text">${w.percentage.toFixed(1)}%</span>
+                        </div>
+                    </div>
+                `;
+            });
+        } else {
+            html += `<div class="empty-message">No major weaknesses detected! Great job!</div>`;
+        }
+        html += `</div>`;
+
+        document.getElementById('performance-summary').innerHTML = html;
+    }
+
+    function showView(view) {
+        document.getElementById('summary-view').classList.toggle('active', view === 'summary');
+        document.getElementById('review-view').classList.toggle('active', view === 'review');
+        document.getElementById('summary-btn').classList.toggle('active', view === 'summary');
+        document.getElementById('review-btn').classList.toggle('active', view === 'review');
+        
+        if (view === 'summary') renderSummary();
+        else showReview();
+    }
+
+    function submitQuiz() {
+        clearInterval(timerId);
+        document.getElementById('quiz-screen').classList.remove('active');
+        document.getElementById('score-screen').classList.add('active');
+        
+        const totalCorrect = userAnswers.filter((ans, i) => ans === mcqData[i].a).length;
+        const pct = (totalCorrect / mcqData.length * 100).toFixed(1);
+        
+        // Result circle with proper alignment
+        document.getElementById('result-summary').innerHTML = `
+            <div class="result-circle">
+                <div class="percentage">${pct}%</div>
+                <div class="label">Score</div>
+            </div>
+            <h3 style="color: var(--med-navy); margin: 10px 0 5px;">${currentName}</h3>
+            <p style="color: #666; margin-bottom: 20px;">${totalCorrect} / 50 correct</p>
+        `;
+        
+        renderSummary();
+    }
+
+    function showReview() {
+        const container = document.getElementById('review-container');
+        container.innerHTML = mcqData.map((d, i) => {
+            const isCorrect = userAnswers[i] === d.a;
+            return `
+                <div class="review-card ${isCorrect ? 'review-correct' : 'review-wrong'}">
+                    <p class="question-text">${i+1}. ${d.q}</p>
+                    <p><b>Your Answer:</b> ${userAnswers[i] !== null ? d.o[userAnswers[i]] : 'Skipped'}</p>
+                    <p style="color: var(--correct-green);"><b>Correct:</b> ${d.o[d.a]}</p>
+                    <p><b>${d.subject} · ${d.topic}</b></p>
+                </div>
+            `;
+        }).join('');
+    }
+
+    // Original generateScoreImage function preserved exactly
+    function generateScoreImage() {
+        const canvas = document.getElementById('scoreCanvas');
+        const ctx = canvas.getContext('2d');
+        let score = userAnswers.filter((ans, i) => ans === mcqData[i].a).length;
+        const pct = ((score / mcqData.length) * 100).toFixed(1);
+
+        ctx.fillStyle = "#f5fafd";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        ctx.textAlign = "center";
+        
+        // MedCore seamlessly centered
+        ctx.font = "bold 70px Montserrat";
+        const medWidth = ctx.measureText("Med").width;
+        const coreWidth = ctx.measureText("Core").width;
+        const totalWidth = medWidth + coreWidth;
+        const startX = 400 - totalWidth/2;
+        
+        ctx.fillStyle = "#0a2c48";
+        ctx.fillText("Med", startX, 120);
+        ctx.fillStyle = "#1ecbe1";
+        ctx.fillText("Core", startX + medWidth, 120);
+        
+        ctx.fillStyle = "#0a2c48";
+        ctx.font = "28px Inter";
+        ctx.fillText("MDCAT 30-Day Crash Course Session Day 23", 400, 190);
+        
+        ctx.beginPath();
+        ctx.arc(400, 420, 160, 0, Math.PI*2);
+        ctx.fillStyle = "white";
+        ctx.fill();
+        ctx.strokeStyle = "#1ecbe1";
+        ctx.lineWidth = 15;
+        ctx.stroke();
+
+        ctx.fillStyle = "#0a2c48";
+        ctx.font = "bold 90px Montserrat";
+        ctx.fillText(`${pct}%`, 400, 460);
+        
+        ctx.font = "bold 36px Inter";
+        ctx.fillStyle = "#0a2c48";
+        ctx.fillText(currentName, 400, 620);
+        
+        ctx.font = "28px Inter";
+        ctx.fillStyle = "#0a2c48";
+        ctx.fillText(`Total Score: ${score} / 50`, 400, 690);
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement('a');
+        link.download = `MedCore_${currentName.replace(/\s+/g, '_')}_Day23.png`;
+        link.href = dataUrl;
+        link.click();
+    }
+</script>
+
+</body>
+</html>
